@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisis de Exactitud del Inventario Perpetuo (IP) - Centroamerica</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--blue:#0053e2;--blue10:#e6eefc;--spark:#ffc220;--spark10:#fff7e0;
+--red:#ea1100;--red10:#fde6e4;--green:#2a8703;--green10:#e9f4e6;
+--g160:#1a1a1a;--g120:#46474a;--g100:#74767c;--g50:#cdced3;--g10:#f5f5f6;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+color:var(--g160);background:var(--g10);line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,var(--blue),#003bb3);color:#fff;
+padding:38px 0 30px}
+header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.spark-badge{background:var(--spark);color:var(--g160);font-weight:800;
+padding:6px 14px;border-radius:20px;font-size:.8rem;letter-spacing:.5px}
+header h1{font-size:1.85rem;font-weight:800;line-height:1.2}
+header p{opacity:.92;margin-top:6px;font-size:.98rem}
+section{background:#fff;border-radius:14px;padding:26px 28px;margin:22px 0;
+box-shadow:0 1px 4px rgba(0,0,0,.07)}
+h2{color:var(--blue);font-size:1.4rem;margin-bottom:4px;display:flex;
+align-items:center;gap:10px}
+h2 .num{background:var(--blue);color:#fff;width:30px;height:30px;
+border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+font-size:.95rem;flex-shrink:0}
+.sub{color:var(--g100);font-size:.92rem;margin-bottom:18px}
+h3{font-size:1.08rem;margin:18px 0 8px;color:var(--g120)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:16px;margin:8px 0 4px}
+.kpi{border:1px solid var(--g50);border-radius:12px;padding:16px 18px;
+background:var(--g10)}
+.kpi .v{font-size:2rem;font-weight:800;color:var(--blue)}
+.kpi .v.bad{color:var(--red)}.kpi .v.good{color:var(--green)}
+.kpi .l{font-size:.82rem;color:var(--g100);margin-top:2px}
+.chart-box{position:relative;height:340px;margin:10px 0}
+.chart-box.tall{height:420px}
+.chart-box.short{height:280px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--g50)}
+th{background:var(--blue10);color:var(--g120);font-weight:700;
+font-size:.82rem;text-transform:uppercase;letter-spacing:.3px}
+tr:hover td{background:var(--g10)}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;
+font-size:.74rem;font-weight:700}
+.tag.fuerte{background:var(--green10);color:var(--green)}
+.tag.moderada{background:var(--spark10);color:#995213}
+.tag.debil{background:var(--blue10);color:var(--blue)}
+.tag.insignificante{background:var(--g10);color:var(--g100)}
+.tag.pos{background:var(--green10);color:var(--green)}
+.tag.neg{background:var(--red10);color:var(--red)}
+.tag.si{background:var(--green10);color:var(--green)}
+.tag.no{background:var(--g10);color:var(--g100)}
+.callout{border-left:4px solid var(--spark);background:var(--spark10);
+padding:14px 18px;border-radius:0 10px 10px 0;margin:14px 0}
+.callout.blue{border-color:var(--blue);background:var(--blue10)}
+.callout.red{border-color:var(--red);background:var(--red10)}
+.callout.green{border-color:var(--green);background:var(--green10)}
+.callout b{color:var(--g160)}
+ol.find,ul.find{margin:8px 0 4px 22px}
+ol.find li,ul.find li{margin-bottom:9px}
+.grpA{border-left:4px solid var(--green);padding-left:14px;margin:12px 0}
+.grpB{border-left:4px solid var(--spark);padding-left:14px;margin:12px 0}
+.grpC{border-left:4px solid var(--g100);padding-left:14px;margin:12px 0}
+.grpD{border-left:4px solid var(--red);padding-left:14px;margin:12px 0}
+.pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:6px;
+background:var(--g10);color:var(--g120)}
+footer{text-align:center;color:var(--g100);font-size:.84rem;
+padding:30px 0 50px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toc a{font-size:.82rem;background:rgba(255,255,255,.18);color:#fff;
+padding:5px 11px;border-radius:8px;text-decoration:none}
+.toc a:hover{background:rgba(255,255,255,.32)}
+.note{font-size:.82rem;color:var(--g100);font-style:italic;margin-top:8px}
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:820px){.impact-grid{grid-template-columns:1fr}}
+.action{border:1px solid var(--g50);border-radius:10px;padding:14px 16px}
+.action h4{font-size:1rem;margin-bottom:6px;color:var(--blue)}
+.action .meta{font-size:.78rem;color:var(--g100);margin-top:8px}
+.badge-q{display:inline-block;background:var(--blue);color:#fff;
+font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div>
+<span class="spark-badge">WALMART CENTROAMERICA</span>
+<h1>Analisis de Exactitud del Inventario Perpetuo (IP)</h1>
+<p>Drivers operativos de la exactitud del IP y diagnostico de la brecha de Costa Rica &middot; Departamentos ABCO &amp; Perecederos Plus</p>
+<div class="toc">
+<a href="#resumen">1. Resumen</a>
+<a href="#calidad">2. Calidad</a>
+<a href="#descriptiva">Exploracion</a>
+<a href="#ranking">3. Ranking</a>
+<a href="#corr">4. Correlaciones</a>
+<a href="#modelo">5. Modelo</a>
+<a href="#cr">6. Costa Rica</a>
+<a href="#decomp">7. Brecha</a>
+<a href="#drivers">8. Drivers</a>
+<a href="#acciones">9. Acciones</a>
+<a href="#riesgos">10. Riesgos</a>
+<a href="#anexo">12. Anexo</a>
+</div>
+</div>
+</div></header>
+<div class="wrap" id="app"></div>
+<footer class="wrap">
+Generado por Fortia (Code Puppy) &middot; Fuente: DATOS IA.xlsx &middot;
+Analisis estadistico con Python (statsmodels, scikit-learn) &middot;
+Unidad de analisis: pais-formato-tienda-departamento-anio
+</footer>
+<script>const DATA={"n_total": 65150, "n_tiendas": 950, "n_deptos": 15, "anios": [2022, 2023, 2024, 2025, 2026], "ip_global": {"n": 65150, "media": 69.92, "mediana": 71.7, "std": 15.75, "p25": 59.8, "p75": 81.8}, "ip_por_pais": {"CR": {"n": 23055, "media": 61.9, "mediana": 62.6, "std": 15.16, "p25": 51.7, "p75": 72.8}, "GT": {"n": 19820, "media": 76.59, "mediana": 78.5, "std": 13.29, "p25": 69.0, "p75": 86.2}, "HN": {"n": 7859, "media": 76.61, "mediana": 78.4, "std": 13.21, "p25": 69.5, "p75": 86.1}, "NI": {"n": 7041, "media": 64.06, "mediana": 64.6, "std": 14.92, "p25": 54.0, "p75": 74.7}, "SV": {"n": 7375, "media": 75.55, "mediana": 77.2, "std": 12.9, "p25": 67.65, "p75": 85.1}}, "ip_por_formato": {"BD": {"n": 12119, "media": 67.15, "mediana": 68.7, "std": 14.44, "p25": 57.5, "p75": 78.3}, "DS": {"n": 43031, "media": 70.62, "mediana": 72.7, "std": 16.37, "p25": 59.9, "p75": 83.3}, "SP": {"n": 7283, "media": 73.07, "mediana": 74.3, "std": 13.0, "p25": 65.5, "p75": 82.2}, "WM": {"n": 2717, "media": 62.87, "mediana": 63.7, "std": 14.25, "p25": 53.5, "p75": 72.7}}, "ip_por_grupo": {"ABCO": {"n": 47398, "media": 69.94, "mediana": 71.5, "std": 15.27, "p25": 59.8, "p75": 81.6}, "Perecederos Plus": {"n": 17752, "media": 69.87, "mediana": 72.2, "std": 16.96, "p25": 59.5, "p75": 82.6}}, "ip_por_anio": {"2022": {"n": 12455, "media": 74.67, "mediana": 76.0, "std": 13.34, "p25": 66.25, "p75": 84.7}, "2023": {"n": 12648, "media": 72.58, "mediana": 73.9, "std": 13.91, "p25": 63.5, "p75": 83.1}, "2024": {"n": 12942, "media": 69.94, "mediana": 71.2, "std": 14.87, "p25": 59.8, "p75": 81.2}, "2025": {"n": 13412, "media": 68.49, "mediana": 69.6, "std": 15.74, "p25": 57.77, "p75": 80.5}, "2026": {"n": 13693, "media": 64.55, "mediana": 66.3, "std": 18.17, "p25": 52.2, "p75": 78.6}}, "ip_pais_anio": {"CR": {"2022": 68.16, "2023": 65.77, "2024": 61.0, "2025": 60.19, "2026": 55.82}, "GT": {"2022": 79.79, "2023": 77.89, "2024": 76.75, "2025": 74.81, "2026": 73.98}, "HN": {"2022": 78.69, "2023": 78.95, "2024": 79.08, "2025": 80.14, "2026": 66.32}, "NI": {"2022": 70.76, "2023": 66.01, "2024": 61.29, "2025": 63.12, "2026": 59.33}, "SV": {"2022": 79.15, "2023": 78.22, "2024": 78.07, "2025": 71.42, "2026": 70.9}}, "correlaciones": [{"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "r": 0.294, "rho": 0.314, "p": 0.0, "n": 64978, "mag": "debil", "dir": "positiva"}, {"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "r": 0.169, "rho": 0.203, "p": 1.3083970928157324e-170, "n": 26820, "mag": "debil", "dir": "positiva"}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "r": -0.153, "rho": -0.13, "p": 9.053966326808445e-141, "n": 27103, "mag": "debil", "dir": "negativa"}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "r": 0.145, "rho": 0.233, "p": 9.882442792404671e-70, "n": 14625, "mag": "debil", "dir": "positiva"}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "r": -0.131, "rho": -0.191, "p": 2.407743349103444e-104, "n": 27103, "mag": "debil", "dir": "negativa"}, {"var": "sin_mov", "label": "Sin Movimiento >45 dias (articulos)", "r": 0.131, "rho": 0.041, "p": 1.0342700923715207e-77, "n": 19976, "mag": "debil", "dir": "positiva"}, {"var": "neg_items", "label": "Negativos Profundos (items)", "r": -0.097, "rho": -0.13, "p": 1.7306408882354507e-54, "n": 25311, "mag": "insignificante", "dir": "negativa"}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "r": 0.067, "rho": 0.089, "p": 1.187982441859262e-65, "n": 65148, "mag": "insignificante", "dir": "positiva"}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "r": -0.064, "rho": -0.049, "p": 1.1549105490145382e-25, "n": 27103, "mag": "insignificante", "dir": "negativa"}, {"var": "piso_ventas", "label": "Ejecucion Piso de Ventas (%)", "r": -0.054, "rho": -0.05, "p": 3.811677144707876e-19, "n": 27105, "mag": "insignificante", "dir": "negativa"}, {"var": "salud_vizpick", "label": "Salud VizPick (%)", "r": 0.049, "rho": 0.077, "p": 5.231663816297479e-16, "n": 27105, "mag": "insignificante", "dir": "positiva"}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "r": -0.049, "rho": -0.057, "p": 5.328882518804383e-16, "n": 27103, "mag": "insignificante", "dir": "negativa"}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "r": 0.007, "rho": 0.042, "p": 0.25487932626197757, "n": 27105, "mag": "insignificante", "dir": "positiva"}], "regresion": {"n": 27104, "r2": 0.236, "r2_adj": 0.235, "coef": [{"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "beta": 7.634, "p": 0.0, "sig": true}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "beta": -2.786, "p": 9.330310380615677e-167, "sig": true}, {"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "beta": 2.616, "p": 2.5856891097705906e-173, "sig": true}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "beta": -1.885, "p": 6.914995373466395e-57, "sig": true}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "beta": -1.315, "p": 1.1824843076570424e-23, "sig": true}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "beta": 1.295, "p": 5.442120034739184e-37, "sig": true}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "beta": -0.993, "p": 1.5322612639868577e-24, "sig": true}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "beta": -0.546, "p": 2.2876619751096326e-08, "sig": true}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "beta": -0.518, "p": 8.682623217842187e-07, "sig": true}, {"var": "sin_mov", "label": "Sin Movimiento >45 dias (articulos)", "beta": 0.373, "p": 0.00012161560697261123, "sig": true}, {"var": "neg_items", "label": "Negativos Profundos (items)", "beta": -0.041, "p": 0.7947396584540084, "sig": false}]}, "vif": [{"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "vif": 6.66}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "vif": 6.56}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "vif": 5.29}, {"var": "neg_items", "label": "Negativos Profundos (items)", "vif": 3.99}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "vif": 2.59}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "vif": 1.84}, {"var": "sin_mov", "label": "Sin Movimiento >45 dias (articulos)", "vif": 1.54}, {"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "vif": 1.49}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "vif": 1.47}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "vif": 1.4}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "vif": 1.18}], "importancia": [{"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "imp": 0.3532}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "imp": 0.307}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "imp": 0.0688}, {"var": "sin_mov", "label": "Sin Movimiento >45 dias (articulos)", "imp": 0.0575}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "imp": 0.0558}, {"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "imp": 0.0389}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "imp": 0.0348}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "imp": 0.0292}, {"var": "neg_items", "label": "Negativos Profundos (items)", "imp": 0.029}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "imp": 0.0172}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "imp": 0.0085}], "rf_score": 0.802, "brecha_cr": [{"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "cr": 6.04, "resto": 22.73, "z": -0.61, "p": 0.0, "sig": true}, {"var": "salud_vizpick", "label": "Salud VizPick (%)", "cr": 33.9, "resto": 42.59, "z": -0.55, "p": 0.0, "sig": true}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "cr": 225.46, "resto": 67.74, "z": 0.53, "p": 3.684650203369621e-82, "sig": true}, {"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "cr": 47.01, "resto": 59.99, "z": -0.51, "p": 0.0, "sig": true}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "cr": 656.14, "resto": 306.16, "z": 0.38, "p": 3.2335975434328787e-54, "sig": true}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "cr": 52.15, "resto": 61.9, "z": -0.3, "p": 0.0, "sig": true}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "cr": 61.01, "resto": 64.45, "z": -0.26, "p": 5.846270092090385e-106, "sig": true}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "cr": 2301.54, "resto": 1535.08, "z": 0.25, "p": 2.0877614781163029e-53, "sig": true}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "cr": 639.47, "resto": 385.06, "z": 0.21, "p": 2.9250891685396403e-31, "sig": true}, {"var": "neg_items", "label": "Negativos Profundos (items)", "cr": 468.02, "resto": 354.07, "z": 0.2, "p": 5.581167256451451e-31, "sig": true}, {"var": "piso_ventas", "label": "Ejecucion Piso de Ventas (%)", "cr": 88.13, "resto": 86.3, "z": 0.16, "p": 1.940770142581009e-39, "sig": true}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "cr": 803.91, "resto": 1332.66, "z": -0.16, "p": 3.583976890945597e-33, "sig": true}], "ip_cr": 61.9, "ip_resto": 74.32, "gap_ip": 12.42, "descomposicion": [{"var": "exactitud_conteos", "label": "Exactitud de Conteos (%)", "contrib": -3.775, "pct": 67.0}, {"var": "pct_auditoria", "label": "DC Audit - % Lineas Auditadas", "contrib": -1.757, "pct": 31.2}, {"var": "aj_ipa", "label": "Ajustes IPA / Toma Fisica (uds)", "contrib": -0.444, "pct": 7.9}, {"var": "aj_ce_manual", "label": "Ajustes CE Manuales (uds)", "contrib": -0.28, "pct": 5.0}, {"var": "bin_items", "label": "Factor Bin>IP (items)", "contrib": -0.253, "pct": 4.5}, {"var": "aj_isa", "label": "Ajustes ISA (unidades)", "contrib": -0.162, "pct": 2.9}, {"var": "aj_44_cedi", "label": "Ajustes 44 Faltantes CEDI (uds)", "contrib": -0.086, "pct": 1.5}, {"var": "neg_items", "label": "Negativos Profundos (items)", "contrib": -0.007, "pct": 0.1}, {"var": "disponibilidad", "label": "Siempre Disponible (%)", "contrib": 0.266, "pct": -4.7}, {"var": "pct_cobertura", "label": "Cobertura de Conteos (%)", "contrib": 0.858, "pct": -15.2}], "descomp_total": -5.638};</script>
+<script>/* render.js - construye el dashboard de exactitud del IP */
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;};
+const app=document.getElementById('app');
+const fmt=(n)=>n==null?'-':(Math.round(n*10)/10).toLocaleString('es');
+const pv=(p)=>p<0.001?'<0.001':p.toFixed(3);
+const PAISES={CR:'Costa Rica',GT:'Guatemala',HN:'Honduras',NI:'Nicaragua',SV:'El Salvador'};
+const FMT={WM:'Walmart',BD:'Bodega',DS:'Despensa/Pali',SP:'MaxiPali/Super'};
+
+/* ---------- 1. RESUMEN EJECUTIVO ---------- */
+function resumen(){
+  const g=DATA.gap_ip, cr=DATA.ip_cr, re=DATA.ip_resto;
+  const top=DATA.importancia.slice(0,3).map(x=>x.label).join(', ');
+  const html=`<section id="resumen">
+  <h2><span class="num">1</span>Resumen Ejecutivo</h2>
+  <p class="sub">Principales hallazgos del analisis de ${fmt(DATA.n_total)} observaciones (tienda x departamento x anio) en ${DATA.n_tiendas} tiendas, ${DATA.n_deptos} departamentos y 5 paises (2022-2026).</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${fmt(DATA.ip_global.media)}%</div><div class="l">IP promedio CAM</div></div>
+    <div class="kpi"><div class="v bad">${fmt(cr)}%</div><div class="l">IP Costa Rica</div></div>
+    <div class="kpi"><div class="v good">${fmt(re)}%</div><div class="l">IP resto de CAM</div></div>
+    <div class="kpi"><div class="v bad">-${fmt(g)} pts</div><div class="l">Brecha CR vs resto</div></div>
+  </div>
+  <ol class="find">
+    <li><b>Costa Rica tiene una brecha estructural de ${fmt(g)} puntos</b> de exactitud frente al resto de CAM (${fmt(cr)}% vs ${fmt(re)}%), confirmando el patron historico de los ultimos 5 anios.</li>
+    <li><b>La exactitud de los conteos ciclicos es el driver #1</b> tanto en correlacion (r=${DATA.correlaciones[0].r}) como en importancia del modelo (${(DATA.importancia[0].imp*100).toFixed(0)}% del poder predictivo). Donde se cuenta bien, el IP sube.</li>
+    <li><b>La cobertura de auditoria de recibo (DC Audit) importa</b>: a mayor % de lineas auditadas, mayor exactitud (beta=+${DATA.regresion.coef.find(c=>c.var=='pct_auditoria').beta}). CR audita apenas ${fmt(DATA.brecha_cr.find(b=>b.var=='pct_auditoria').cr)}% vs ${fmt(DATA.brecha_cr.find(b=>b.var=='pct_auditoria').resto)}% del resto.</li>
+    <li><b>Los ajustes por toma fisica (IPA) son senal de descontrol</b>: mas ajustes IPA se asocian a menor IP (beta=${DATA.regresion.coef.find(c=>c.var=='aj_ipa').beta}). Son en gran medida <i>consecuencia</i> del problema, no causa raiz.</li>
+    <li><b>La tendencia regional es a la baja</b>: el IP cayo de ${fmt(DATA.ip_por_anio['2022'].media)}% (2022) a ${fmt(DATA.ip_por_anio['2026'].media)}% (2026), una erosion sostenida que exige atencion.</li>
+    <li><b>El formato Walmart (WM) y Bodega (BD) son los mas debiles</b> (${fmt(DATA.ip_por_formato.WM.media)}% y ${fmt(DATA.ip_por_formato.BD.media)}%), mientras Super/MaxiPali lidera (${fmt(DATA.ip_por_formato.SP.media)}%).</li>
+    <li><b>ABCO y Perecederos Plus tienen exactitud casi identica</b> (${fmt(DATA.ip_por_grupo.ABCO.media)}% vs ${fmt(DATA.ip_por_grupo['Perecederos Plus'].media)}%): el problema es transversal, no especifico de perecederos.</li>
+    <li><b>La descomposicion de la brecha CR</b> apunta a que ~2/3 se explican por la peor exactitud de conteos y ~1/3 por la baja auditoria de recibo.</li>
+    <li><b>El modelo multivariable explica R&sup2;=${DATA.regresion.r2}</b> de la varianza con variables operativas; Random Forest alcanza ${DATA.rf_score} de ajuste, confirmando relaciones no lineales relevantes.</li>
+    <li><b>Mayor disponibilidad NO garantiza mayor IP</b> (r casi nulo): tener producto en piso es necesario pero no suficiente; la disciplina de conteo y registro es lo que mueve la aguja.</li>
+  </ol>
+  <div class="callout blue"><b>Conclusion estrategica:</b> la palanca de mayor impacto y mas accionable es <b>elevar la calidad y cobertura de los conteos ciclicos</b> (especialmente en Costa Rica), acompanada de <b>mas auditoria de recibo en el CEDI</b>. Los ajustes (IPA, CE, negativos) son sintomas a monitorear, no causas a atacar directamente.</div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 2. CALIDAD Y LIMITACIONES ---------- */
+function calidad(){
+  const html=`<section id="calidad">
+  <h2><span class="num">2</span>Calidad y Limitaciones de los Datos</h2>
+  <p class="sub">Validaciones realizadas y advertencias para la correcta interpretacion.</p>
+  <h3>Preparacion aplicada</h3>
+  <ul class="find">
+    <li><b>Unidad de analisis:</b> pais-formato-tienda-departamento-anio. Se filtraron solo los departamentos <span class="pill">ABCO (1,2,4,8,13,46,59,61,66,69,82,92,95,96)</span> y <span class="pill">Perecederos Plus (81,90,91,97)</span> segun el alcance solicitado.</li>
+    <li><b>Variable dependiente:</b> IP (%) por unidades de la toma fisica anual. Se descartaron valores fuera de 0-100%.</li>
+    <li><b>Normalizacion:</b> las metricas de proporcion (Siempre Disponible, exactitud de conteos, % auditoria) se llevaron a escala 0-100. Las variables del modelo se estandarizaron (z-score) para comparar betas.</li>
+    <li><b>Agregacion:</b> las hojas mensuales (ajustes, auditoria, negativos, bin) se sumaron a nivel anio; las metricas de tienda (Siempre Disponible) se promediaron.</li>
+  </ul>
+  <div class="callout red"><b>Limitacion critica de horizonte:</b> el IP existe para 2022-2026, pero las variables operativas granulares (ajustes, auditoria, negativos, disponibilidad) solo estan disponibles para <b>2025-2026</b>. Por ello los modelos multivariable y de correlacion se basan en ~${fmt(DATA.regresion.n)} observaciones de esos anios. Las conclusiones causales deben leerse para el periodo reciente.</div>
+  <div class="callout"><b>Otras advertencias:</b> (1) Cobertura y exactitud de conteos no traen anio explicito, se unieron a nivel tienda-departamento. (2) Facturado no Enviado y Ajustes CEDI estan a nivel tienda/CEDI sin departamento, por lo que no entran al modelo depto-nivel (se reportan como contexto). (3) Correlacion NO implica causalidad.</div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- EXPLORACION DESCRIPTIVA ---------- */
+function descriptiva(){
+  const html=`<section id="descriptiva">
+  <h2><span class="num">&#128202;</span>Exploracion Descriptiva</h2>
+  <p class="sub">Distribucion de la exactitud del IP por pais, formato, grupo y evolucion temporal (incluye vista anual y por quintiles).</p>
+  <div class="grid2">
+    <div><h3>IP promedio por pais</h3><div class="chart-box"><canvas id="cPais"></canvas></div></div>
+    <div><h3>IP promedio por formato</h3><div class="chart-box"><canvas id="cFmt"></canvas></div></div>
+  </div>
+  <h3>Evolucion anual del IP por pais (2022-2026)</h3>
+  <div class="chart-box tall"><canvas id="cTrend"></canvas></div>
+  <p class="note">Costa Rica (rojo) se mantiene consistentemente por debajo del resto y con tendencia descendente, replicando el patron de los ultimos 5 anios senalado en el objetivo del analisis.</p>
+  <div class="grid2">
+    <div><h3>Dispersion del IP por pais (media &plusmn; rango P25-P75)</h3><div class="chart-box"><canvas id="cBox"></canvas></div></div>
+    <div><h3>IP por grupo de departamento</h3><div class="chart-box"><canvas id="cGrupo"></canvas></div></div>
+  </div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+window.__charts1=function(){
+  const paises=Object.keys(DATA.ip_por_pais);
+  new Chart(cPais,{type:'bar',data:{labels:paises.map(p=>PAISES[p]||p),
+    datasets:[{label:'IP %',data:paises.map(p=>DATA.ip_por_pais[p].media),
+    backgroundColor:paises.map(p=>p=='CR'?'#ea1100':'#0053e2')}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'IP %'}}}}});
+  const fmts=Object.keys(DATA.ip_por_formato);
+  new Chart(cFmt,{type:'bar',data:{labels:fmts.map(f=>FMT[f]||f),
+    datasets:[{label:'IP %',data:fmts.map(f=>DATA.ip_por_formato[f].media),
+    backgroundColor:'#ffc220'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'IP %'}}}}});
+  const yrs=DATA.anios.map(String);
+  const cols={CR:'#ea1100',GT:'#0053e2',HN:'#2a8703',NI:'#ffc220',SV:'#74767c'};
+  new Chart(cTrend,{type:'line',data:{labels:yrs,
+    datasets:Object.keys(DATA.ip_pais_anio).map(p=>({label:PAISES[p]||p,
+      data:yrs.map(y=>DATA.ip_pais_anio[p][y]),borderColor:cols[p],
+      backgroundColor:cols[p],tension:.25,borderWidth:p=='CR'?3:2,
+      pointRadius:p=='CR'?4:3}))},
+    options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'IP %'}}}}});
+  new Chart(cBox,{type:'bar',data:{labels:paises.map(p=>PAISES[p]||p),
+    datasets:[{label:'P25-P75',data:paises.map(p=>[DATA.ip_por_pais[p].p25,DATA.ip_por_pais[p].p75]),
+    backgroundColor:'#e6eefc',borderColor:'#0053e2',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:(c)=>`P25-P75: ${fmt(c.raw[0])} - ${fmt(c.raw[1])}`}}},
+    scales:{y:{title:{display:true,text:'IP %'}}}}});
+  const grps=Object.keys(DATA.ip_por_grupo);
+  new Chart(cGrupo,{type:'bar',data:{labels:grps,
+    datasets:[{label:'IP %',data:grps.map(g=>DATA.ip_por_grupo[g].media),
+    backgroundColor:['#0053e2','#2a8703']}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'IP %'}}}}});
+};
+
+/* ---------- 3. RANKING DE VARIABLES ---------- */
+function ranking(){
+  const rows=DATA.importancia.map((x,i)=>`<tr><td><b>${i+1}</b></td>
+    <td>${x.label}</td><td>${(x.imp*100).toFixed(1)}%</td></tr>`).join('');
+  const html=`<section id="ranking">
+  <h2><span class="num">3</span>Ranking de Variables por Relevancia</h2>
+  <p class="sub">Importancia relativa segun Random Forest (usado solo para priorizacion, NO como evidencia causal). Mide cuanto contribuye cada variable a predecir el IP.</p>
+  <div class="chart-box tall"><canvas id="cImp"></canvas></div>
+  <table><thead><tr><th>#</th><th>Variable</th><th>Importancia</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout"><b>Lectura:</b> dos variables concentran ~${((DATA.importancia[0].imp+DATA.importancia[1].imp)*100).toFixed(0)}% de la importancia: la <b>exactitud de conteos</b> y los <b>ajustes IPA</b>. La primera es palanca accionable; la segunda es mayormente un termometro del problema.</div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 4. CORRELACIONES ---------- */
+function correlaciones(){
+  const rows=DATA.correlaciones.map(c=>`<tr>
+    <td>${c.label}</td>
+    <td>${c.r}</td>
+    <td>${c.rho}</td>
+    <td><span class="tag ${c.dir=='positiva'?'pos':'neg'}">${c.dir}</span></td>
+    <td><span class="tag ${c.mag}">${c.mag}</span></td>
+    <td>${pv(c.p)}</td>
+    <td>${fmt(c.n)}</td></tr>`).join('');
+  const html=`<section id="corr">
+  <h2><span class="num">4</span>Tabla de Correlaciones (contemporaneas)</h2>
+  <p class="sub">Correlacion de Pearson (r) y Spearman (rho) entre cada variable y el IP. <b>No infiere causalidad.</b> Clasificacion: fuerte &ge;0.5, moderada &ge;0.3, debil &ge;0.1.</p>
+  <div class="chart-box tall"><canvas id="cCorr"></canvas></div>
+  <table><thead><tr><th>Variable</th><th>r (Pearson)</th><th>rho (Spearman)</th><th>Direccion</th><th>Magnitud</th><th>p-value</th><th>n</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout"><b>Nota operacional:</b> las correlaciones son en general debiles a nivel depto-anio (mucho ruido granular), pero <b>consistentes en direccion</b> y altamente significativas por el gran tamano muestral. La exactitud de conteos es la mas fuerte y estable. El analisis de rezagos (1-3 meses) requeriria datos mensuales del IP que no estan disponibles (el IP es una toma fisica anual), por lo que se omite y se documenta como limitacion.</div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 5. MODELO MULTIVARIABLE ---------- */
+function modelo(){
+  const rows=DATA.regresion.coef.map(c=>`<tr>
+    <td>${c.label}</td><td>${c.beta>0?'+':''}${c.beta}</td>
+    <td>${pv(c.p)}</td>
+    <td><span class="tag ${c.sig?'si':'no'}">${c.sig?'significativo':'no sig.'}</span></td></tr>`).join('');
+  const vif=DATA.vif.map(v=>`<tr><td>${v.label}</td><td>${v.vif}</td>
+    <td>${v.vif>5?'<span class=\"tag neg\">alta</span>':v.vif>2.5?'<span class=\"tag moderada\">moderada</span>':'<span class=\"tag si\">baja</span>'}</td></tr>`).join('');
+  const html=`<section id="modelo">
+  <h2><span class="num">5</span>Resultados del Modelo Multivariable</h2>
+  <p class="sub">Regresion lineal multiple con variables estandarizadas (n=${fmt(DATA.regresion.n)}). El coeficiente beta indica el cambio en puntos de IP por cada desviacion estandar de la variable, controlando por las demas.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${DATA.regresion.r2}</div><div class="l">R&sup2; (OLS)</div></div>
+    <div class="kpi"><div class="v">${DATA.regresion.r2_adj}</div><div class="l">R&sup2; ajustado</div></div>
+    <div class="kpi"><div class="v">${DATA.rf_score}</div><div class="l">Ajuste Random Forest</div></div>
+  </div>
+  <h3>Coeficientes estandarizados (ordenados por magnitud)</h3>
+  <div class="chart-box tall"><canvas id="cBeta"></canvas></div>
+  <table><thead><tr><th>Variable</th><th>Beta estand.</th><th>p-value</th><th>Significancia</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout blue"><b>Interpretacion ejecutiva:</b> manteniendo todo lo demas constante, una mejora de 1 desviacion estandar en <b>exactitud de conteos</b> se asocia a <b>+${DATA.regresion.coef.find(c=>c.var=='exactitud_conteos').beta} puntos de IP</b> &mdash; el efecto neto mas grande con diferencia. La auditoria de recibo aporta positivamente; los ajustes (IPA, CE, ISA) restan, consistente con que reflejan descuadres existentes.</div>
+  <h3>Diagnostico de multicolinealidad (VIF)</h3>
+  <table><thead><tr><th>Variable</th><th>VIF</th><th>Nivel</th></tr></thead><tbody>${vif}</tbody></table>
+  <p class="note">VIF &lt; 5 es aceptable. Exactitud de conteos, disponibilidad y cobertura muestran VIF moderado (5-7), esperable porque comparten la dimension de disciplina operativa; no invalida el modelo pero sugiere interpretar sus betas con cautela.</p>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 6. DIAGNOSTICO COSTA RICA ---------- */
+function costarica(){
+  const rows=DATA.brecha_cr.map(b=>`<tr>
+    <td>${b.label}</td><td>${fmt(b.cr)}</td><td>${fmt(b.resto)}</td>
+    <td>${b.z>0?'+':''}${b.z}</td>
+    <td><span class="tag ${b.sig?'si':'no'}">${b.sig?'si':'no'}</span></td></tr>`).join('');
+  const html=`<section id="cr">
+  <h2><span class="num">6</span>Diagnostico Especial: Costa Rica</h2>
+  <p class="sub">Comparacion de cada variable operativa entre Costa Rica y el resto de CAM. El z-score mide en cuantas desviaciones estandar se desvia CR del resto (negativo = peor cuando la variable es deseable).</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v bad">${fmt(DATA.ip_cr)}%</div><div class="l">IP Costa Rica</div></div>
+    <div class="kpi"><div class="v good">${fmt(DATA.ip_resto)}%</div><div class="l">IP resto CAM</div></div>
+    <div class="kpi"><div class="v bad">-${fmt(DATA.gap_ip)} pts</div><div class="l">Brecha total</div></div>
+  </div>
+  <h3>Desviacion estandarizada de CR vs resto (z-score)</h3>
+  <div class="chart-box tall"><canvas id="cZ"></canvas></div>
+  <table><thead><tr><th>Variable</th><th>Costa Rica</th><th>Resto CAM</th><th>z-score</th><th>Significativo</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout red"><b>Donde CR mas se desvia (en su contra):</b> menor <b>auditoria de recibo</b> (${fmt(DATA.brecha_cr.find(b=>b.var=='pct_auditoria').cr)}% vs ${fmt(DATA.brecha_cr.find(b=>b.var=='pct_auditoria').resto)}%), peor <b>exactitud de conteos</b> (${fmt(DATA.brecha_cr.find(b=>b.var=='exactitud_conteos').cr)}% vs ${fmt(DATA.brecha_cr.find(b=>b.var=='exactitud_conteos').resto)}%), menor <b>salud de VizPick</b> y mucho mayor volumen de <b>ajustes ISA e IPA</b>. Es un perfil claro de debilidad en disciplina de conteo y control de recibo.</div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 7. DESCOMPOSICION DE BRECHA ---------- */
+function decomp(){
+  const pos=DATA.descomposicion.filter(d=>d.contrib<0);
+  const rows=DATA.descomposicion.map(d=>`<tr>
+    <td>${d.label}</td><td>${d.contrib>0?'+':''}${d.contrib}</td>
+    <td>${d.pct}%</td></tr>`).join('');
+  const html=`<section id="decomp">
+  <h2><span class="num">7</span>Descomposicion de la Brecha de Costa Rica</h2>
+  <p class="sub">Aproximacion tipo Oaxaca-Blinder: cuanto de la brecha de IP se asocia a cada driver, combinando el efecto del modelo (beta) con la diferencia estandarizada CR vs resto. Valores negativos = el factor empuja el IP de CR hacia abajo.</p>
+  <div class="chart-box tall"><canvas id="cDecomp"></canvas></div>
+  <table><thead><tr><th>Factor</th><th>Contribucion (pts est.)</th><th>% de la brecha explicada</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout"><b>Lectura:</b> alrededor de <b>2/3 de la brecha explicada</b> proviene de la peor exactitud de conteos de CR, y cerca de <b>1/3 de la menor auditoria de recibo</b>. El resto de factores aporta marginalmente. <i>Nota: es una descomposicion aproximada y direccional, no una particion contable exacta; los signos positivos indican factores donde CR esta relativamente mejor.</i></div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 8. DRIVERS PROBABLES ---------- */
+function drivers(){
+  const html=`<section id="drivers">
+  <h2><span class="num">8</span>Drivers Mas Probables (clasificacion)</h2>
+  <p class="sub">Variables clasificadas combinando fuerza de asociacion, robustez en el modelo y logica operacional.</p>
+  <div class="grpA"><h3>Grupo A &mdash; Drivers probables <span class="pill">alta asociacion + logica fuerte</span></h3>
+  <ul class="find"><li><b>Exactitud de conteos ciclicos:</b> driver mas fuerte y estable. Contar bien y frecuentemente mantiene el IP cuadrado.</li>
+  <li><b>DC Audit (% lineas auditadas):</b> auditar el recibo evita que errores del CEDI contaminen el inventario de tienda desde el origen.</li></ul></div>
+  <div class="grpB"><h3>Grupo B &mdash; Posibles proxies <span class="pill">asociacion presente, causalidad incierta</span></h3>
+  <ul class="find"><li><b>Cobertura de conteos:</b> en el modelo sale con signo negativo (probable colinealidad / endogeneidad: se cuenta mas donde hay mas problemas). Tratar como proxy, no palanca directa.</li>
+  <li><b>Factor Bin&gt;IP:</b> dispara conteos; su relacion positiva sugiere que detectar discrepancias de bin ayuda, pero puede reflejar tiendas que ya gestionan activamente.</li></ul></div>
+  <div class="grpC"><h3>Grupo C &mdash; Baja prioridad <span class="pill">asociacion debil</span></h3>
+  <ul class="find"><li><b>Siempre Disponible / Piso de Ventas / VizPick:</b> correlacion casi nula con IP. Importan para venta, no mueven la exactitud directamente.</li>
+  <li><b>Ajustes 44 CEDI y Sin Movimiento:</b> efectos pequenos.</li></ul></div>
+  <div class="grpD"><h3>Grupo D &mdash; Consecuencia, NO causa <span class="pill">no interpretar como causa raiz</span></h3>
+  <ul class="find"><li><b>Ajustes IPA / Toma Fisica:</b> alta importancia pero son el <i>resultado</i> de un IP malo (se ajusta porque estaba descuadrado). Atacar el conteo, no el ajuste.</li>
+  <li><b>Ajustes CE Manuales, Negativos profundos, Ajustes ISA:</b> sintomas de descontrol; monitorear como alertas tempranas, no como objetivos en si mismos.</li></ul></div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 9. ACCIONES PRIORIZADAS ---------- */
+function acciones(){
+  const html=`<section id="acciones">
+  <h2><span class="num">9</span>Acciones Priorizadas (impacto vs facilidad)</h2>
+  <p class="sub">Recomendaciones operativas ordenadas por relacion impacto-esfuerzo.</p>
+  <div class="impact-grid">
+    <div class="action"><span class="badge-q">ALTO IMPACTO</span><span class="badge-q" style="background:#2a8703">FACIL</span><h4>1. Plan de exactitud de conteos en Costa Rica</h4>Reforzar la calidad del conteo ciclico (no solo cantidad): doble verificacion en departamentos criticos, capacitacion y metas de exactitud &ge;60% por depto. Es la palanca #1 segun el modelo y la descomposicion.<div class="meta">Driver: Exactitud de conteos &middot; ~2/3 de la brecha CR</div></div>
+    <div class="action"><span class="badge-q">ALTO IMPACTO</span><span class="badge-q" style="background:#995213">MEDIO</span><h4>2. Elevar la auditoria de recibo (DC Audit) en CR</h4>Subir el % de lineas auditadas en recibo desde ~6% hacia el estandar regional (~23%). Captura errores del CEDI antes de que entren al IP.<div class="meta">Driver: DC Audit &middot; ~1/3 de la brecha CR</div></div>
+    <div class="action"><span class="badge-q">MEDIO</span><span class="badge-q" style="background:#2a8703">FACIL</span><h4>3. Tablero de alertas tempranas</h4>Monitorear negativos profundos, ajustes ISA y Bin&gt;IP como senales de descontrol por tienda-depto, para intervenir antes de la toma fisica anual.<div class="meta">Drivers de seguimiento (Grupo D)</div></div>
+    <div class="action"><span class="badge-q">MEDIO</span><span class="badge-q" style="background:#995213">MEDIO</span><h4>4. Foco en formatos WM y BD</h4>Walmart y Bodega son los formatos con menor IP. Replicar las practicas de Super/MaxiPali (formato lider) en estos formatos.<div class="meta">Brecha por formato: hasta 10 pts</div></div>
+    <div class="action"><span class="badge-q">MEDIO</span><span class="badge-q" style="background:#ea1100">DIFICIL</span><h4>5. Revisar salud de VizPick</h4>CR tiene menor salud de la herramienta de escaneo de faltantes. Mejorar adopcion y mantenimiento de la herramienta apoya la disciplina de conteo.<div class="meta">Driver indirecto</div></div>
+    <div class="action"><span class="badge-q">BAJO</span><span class="badge-q" style="background:#2a8703">FACIL</span><h4>6. Gestion de inventario sin movimiento</h4>Depurar el inventario muerto (&gt;45 dias) reduce ruido en el conteo y libera espacio, facilitando tomas mas limpias.<div class="meta">Efecto pequeno pero accionable</div></div>
+  </div>
+  </section>`;
+  app.appendChild($(html));
+}
+
+/* ---------- 10, 11, 12 ---------- */
+function cierre(){
+  const html=`<section id="riesgos">
+  <h2><span class="num">10</span>Riesgos de Interpretacion</h2>
+  <ul class="find">
+    <li><b>Correlacion &ne; causalidad:</b> ningun resultado prueba causa-efecto; son asociaciones que orientan hipotesis operativas.</li>
+    <li><b>Endogeneidad de los conteos/cobertura:</b> se cuenta mas donde hay mas problemas, lo que puede invertir el signo aparente de la cobertura.</li>
+    <li><b>Ventana temporal corta:</b> las variables operativas solo cubren 2025-2026; las conclusiones aplican al periodo reciente.</li>
+    <li><b>Agregacion anual del IP:</b> al ser toma fisica anual no se pueden estimar rezagos mensuales reales.</li>
+    <li><b>R&sup2; moderado:</b> factores no medidos (rotacion de personal, layout, robo/merma desconocida) probablemente explican parte importante de la varianza restante.</li>
+  </ul>
+  </section>
+  <section id="pasos">
+  <h2><span class="num">11</span>Proximos Pasos</h2>
+  <ul class="find">
+    <li>Incorporar <b>datos mensuales del IP</b> (o conteos ciclicos como proxy mensual) para modelar rezagos 1-3 meses.</li>
+    <li>Sumar variables ausentes: <b>rotacion de personal de tienda, antiguedad del local, merma confirmada, mix de categorias</b>.</li>
+    <li>Construir un <b>modelo de efectos fijos por tienda</b> cuando haya mas anios de datos operativos, para aislar el efecto dentro de cada tienda.</li>
+    <li>Piloto en CR: intervenir exactitud de conteos + auditoria en un grupo de tiendas y medir el delta de IP contra un grupo control.</li>
+  </ul>
+  </section>
+  <section id="anexo">
+  <h2><span class="num">12</span>Anexo Tecnico</h2>
+  <ul class="find">
+    <li><b>Datos:</b> DATOS IA.xlsx (12 hojas). Unidad: tienda x departamento x anio. Observaciones IP: ${fmt(DATA.n_total)}.</li>
+    <li><b>Filtro de alcance:</b> departamentos ABCO y Perecederos Plus unicamente.</li>
+    <li><b>Modelos:</b> OLS estandarizado (statsmodels), Random Forest (200 arboles, prof. 12, scikit-learn) para importancia, t-test de Welch y z-score para brecha CR, descomposicion aproximada tipo Oaxaca-Blinder.</li>
+    <li><b>Ajuste:</b> R&sup2; OLS = ${DATA.regresion.r2}; R&sup2; ajustado = ${DATA.regresion.r2_adj}; Random Forest = ${DATA.rf_score}.</li>
+    <li><b>Supuestos:</b> linealidad para OLS; variables estandarizadas (z-score) para comparar betas; imputacion por mediana en faltantes residuales del modelo.</li>
+    <li><b>Pruebas de robustez:</b> VIF para multicolinealidad; comparacion Pearson vs Spearman para no linealidad; contraste OLS vs Random Forest.</li>
+  </ul>
+  </section>`;
+  app.appendChild($(html));
+}
+
+window.__charts2=function(){
+  /* importancia */
+  new Chart(cImp,{type:'bar',data:{labels:DATA.importancia.map(x=>x.label),
+    datasets:[{label:'Importancia',data:DATA.importancia.map(x=>+(x.imp*100).toFixed(1)),
+    backgroundColor:'#0053e2'}]},options:{indexAxis:'y',responsive:true,
+    maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{title:{display:true,text:'% importancia'}}}}});
+  /* correlaciones */
+  new Chart(cCorr,{type:'bar',data:{labels:DATA.correlaciones.map(c=>c.label),
+    datasets:[{label:'r (Pearson)',data:DATA.correlaciones.map(c=>c.r),
+    backgroundColor:DATA.correlaciones.map(c=>c.r>0?'#2a8703':'#ea1100')}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Correlacion con IP'}}}}});
+  /* betas */
+  new Chart(cBeta,{type:'bar',data:{labels:DATA.regresion.coef.map(c=>c.label),
+    datasets:[{label:'Beta',data:DATA.regresion.coef.map(c=>c.beta),
+    backgroundColor:DATA.regresion.coef.map(c=>c.beta>0?'#2a8703':'#ea1100')}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Beta estandarizado (pts IP / SD)'}}}}});
+  /* z-score CR */
+  new Chart(cZ,{type:'bar',data:{labels:DATA.brecha_cr.map(b=>b.label),
+    datasets:[{label:'z-score',data:DATA.brecha_cr.map(b=>b.z),
+    backgroundColor:DATA.brecha_cr.map(b=>b.z>0?'#ffc220':'#ea1100')}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Desviaciones estandar (CR vs resto)'}}}}});
+  /* descomposicion */
+  new Chart(cDecomp,{type:'bar',data:{labels:DATA.descomposicion.map(d=>d.label),
+    datasets:[{label:'Contribucion a la brecha',data:DATA.descomposicion.map(d=>d.contrib),
+    backgroundColor:DATA.descomposicion.map(d=>d.contrib<0?'#ea1100':'#2a8703')}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Puntos estimados (- = empuja IP de CR a la baja)'}}}}});
+};
+
+/* ---------- BOOT ---------- */
+resumen();calidad();descriptiva();ranking();correlaciones();modelo();
+costarica();decomp();drivers();acciones();cierre();
+window.__charts1();window.__charts2();
+</script>
+</body></html>
